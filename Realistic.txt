@@ -1,20 +1,15 @@
--- Venice realism v7 | local | unlocked cam, sunset sky, light deck
+-- Venice realism v8 | local | upgrades the ORIGINAL map
 if getgenv().V then pcall(function() getgenv().V.u() end) end
 local L=game:GetService("Lighting") local S=game:GetService("Players") local W=workspace
 local T=W.Terrain local P=S.LocalPlayer local CAM=W.CurrentCamera local run=true local TAG="VFX"
 local RS=game:GetService("ReplicatedStorage") local RUN=game:GetService("RunService")
 local HS=game:GetService("HttpService")
-local O=Vector3.new(0,0,6000)
-local CFG={groq=true,key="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",dumpFile="venice_dump.txt",fov=72,lockCam=false}
+local CFG={groq=true,key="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",dumpFile="venice_dump.txt",fov=72}
 
 local function set(o,p) for k,v in pairs(p) do pcall(function() o[k]=v end) end end
 local function mk(c,p,par) local i=Instance.new(c) set(i,p or {}) i:SetAttribute(TAG,true) i.Parent=par or L return i end
-local function pr(p) local o=Instance.new("Part") o.Anchored=true o.CanCollide=true o.CastShadow=true
- o.TopSurface=Enum.SurfaceType.Smooth o.BottomSurface=Enum.SurfaceType.Smooth
- for k,v in pairs(p) do o[k]=v end o:SetAttribute(TAG,true) o.Parent=W return o end
-local function fill(cf,s,m) pcall(function() T:FillBlock(cf,s,m) end) end
-local function lamp(pos,col,br,rng) local q=Instance.new("PointLight") set(q,{Brightness=br,Range=rng,Color=col,Shadows=true}) q.Parent=pos end
-local function V(x,y,z) return O+Vector3.new(x,y,z) end
+local function ray(from,dir,skip) local ps=RaycastParams.new() ps.FilterDescendantsInstances={skip} ps.FilterType=Enum.RaycastFilterType.Exclude
+ local r=W:Raycast(from,dir,ps) return r end
 
 local M={Backing="Concrete",Barrier="Metal",Base="Concrete",Board="WoodPlanks",Board1="WoodPlanks",
 Bottom="Concrete",BottomCorner="Concrete",BottomWedge="Concrete",Button="SmoothPlastic",Center="Metal",
@@ -25,9 +20,9 @@ SecretElevator="Metal",SmallerRing="Metal",["Smooth Block Model"]="SmoothPlastic
 Stand="Metal",StarMesh="Neon",StepPart="Concrete",TowerBaseGlass="Glass",TowerPart="Concrete",
 TowerPartUnion="Concrete",Truss="Metal",Tube1="Metal",Tube2="Metal",TurbineHousing="Metal",Union="Concrete",
 Union1="Concrete",Union2="Concrete",WaterLevel="Glass",WeatherDome="Glass",Whiteboard="SmoothPlastic",Window="Glass"}
-local C={Concrete=Color3.fromRGB(112,110,108),Metal=Color3.fromRGB(74,74,80),Glass=Color3.fromRGB(190,215,232),
-Rock=Color3.fromRGB(96,94,92),WoodPlanks=Color3.fromRGB(96,70,48),LeafyGrass=Color3.fromRGB(58,104,52),
-Neon=Color3.fromRGB(255,206,140),SmoothPlastic=Color3.fromRGB(232,230,226)}
+local C={Concrete=Color3.fromRGB(126,124,122),Metal=Color3.fromRGB(74,74,80),Glass=Color3.fromRGB(190,215,232),
+Rock=Color3.fromRGB(96,94,92),WoodPlanks=Color3.fromRGB(96,70,48),LeafyGrass=Color3.fromRGB(52,100,46),
+Neon=Color3.fromRGB(255,206,140),SmoothPlastic=Color3.fromRGB(238,235,230)}
 
 local function dump() local o={}
  for _,v in ipairs(W:GetDescendants()) do if v:IsA("BasePart") then
@@ -52,8 +47,8 @@ local function apply() local n=0
    local m=M[v.Name]
    if m and Enum.Material[m] then pcall(function()
     v.Material=Enum.Material[m] if C[m] then v.Color=C[m] end
-    if m=="Glass" then v.Reflectance=.9 v.Transparency=math.max(v.Transparency,.25)
-    elseif m=="Metal" then v.Reflectance=.15 elseif m=="Concrete" then v.Reflectance=.06 end end) n=n+1 end end end
+    if m=="Glass" then v.Reflectance=.9 v.Transparency=math.max(v.Transparency,.2)
+    elseif m=="Metal" then v.Reflectance=.15 elseif m=="Concrete" then v.Reflectance=.3 end end) n=n+1 end end end
  print("[V] materials "..n) end
 
 local STASH={}
@@ -66,143 +61,125 @@ local ORIG={} for _,k in ipairs({"Brightness","ExposureCompensation","Environmen
 local ORIG_FOV=CAM and CAM.FieldOfView
 
 pcall(function() L.Technology=Enum.Technology.Future end)
-pcall(function() T.WaterColor=Color3.fromRGB(28,92,148) T.WaterTransparency=.12 T.WaterReflectance=1
- T.WaterWaveSize=.24 T.WaterWaveSpeed=5 end)
+pcall(function() T.WaterColor=Color3.fromRGB(30,96,152) T.WaterTransparency=.14 T.WaterReflectance=1
+ T.WaterWaveSize=.22 T.WaterWaveSpeed=5 end)
 
 stash()
-local cl=Instance.new("Clouds") set(cl,{Cover=.94,Density=.6,Color=Color3.fromRGB(255,172,150),Enabled=true})
+local cl=Instance.new("Clouds") set(cl,{Cover=.9,Density=.55,Color=Color3.fromRGB(255,176,152),Enabled=true})
 cl:SetAttribute(TAG,true) cl.Parent=T
-mk("Sky",{SunAngularSize=15,MoonAngularSize=0,StarCount=120})
-mk("Atmosphere",{Density=.62,Offset=.38,Glare=.8,Haze=4.6,Color=Color3.fromRGB(255,158,118),Decay=Color3.fromRGB(130,92,120)})
-mk("BloomEffect",{Intensity=1,Size=40,Threshold=1})
-mk("SunRaysEffect",{Intensity=.35,Spread=1})
-mk("ColorCorrectionEffect",{TintColor=Color3.fromRGB(255,222,200),Contrast=.2,Saturation=.32,Brightness=.02})
-mk("DepthOfFieldEffect",{FocusDistance=90,InFocusRadius=80,FarIntensity=.06,NearIntensity=.02})
+mk("Sky",{SunAngularSize=9,MoonAngularSize=0,StarCount=100})
+mk("Atmosphere",{Density=.34,Offset=.25,Glare=.55,Haze=2.2,Color=Color3.fromRGB(255,172,136),Decay=Color3.fromRGB(120,96,124)})
+mk("BloomEffect",{Intensity=.9,Size=36,Threshold=1.05})
+mk("SunRaysEffect",{Intensity=.3,Spread=.9})
+mk("ColorCorrectionEffect",{TintColor=Color3.fromRGB(255,228,208),Contrast=.18,Saturation=.28,Brightness=.02})
+mk("DepthOfFieldEffect",{FocusDistance=80,InFocusRadius=70,FarIntensity=.05,NearIntensity=.02})
 
 local function lit()
- pcall(function() L:SetMinutesAfterMidnight(17*60+52) end)
+ pcall(function() L:SetMinutesAfterMidnight(17*60+54) end)
  pcall(function()
-  L.GeographicLatitude=8 L.Brightness=2 L.ExposureCompensation=0
-  L.EnvironmentDiffuseScale=.45 L.EnvironmentSpecularScale=1 L.GlobalShadows=true
-  L.ShadowSoftness=.75 L.Ambient=Color3.fromRGB(78,68,86) L.OutdoorAmbient=Color3.fromRGB(104,86,100)
-  L.FogColor=Color3.fromRGB(255,186,150) L.FogEnd=12000 end)
- pcall(function() T.WaterReflectance=1 T.WaterTransparency=.12 T.WaterColor=Color3.fromRGB(28,92,148) end)
+  L.GeographicLatitude=8 L.Brightness=2.6 L.ExposureCompensation=.1
+  L.EnvironmentDiffuseScale=.6 L.EnvironmentSpecularScale=1 L.GlobalShadows=true
+  L.ShadowSoftness=.75 L.Ambient=Color3.fromRGB(84,74,90) L.OutdoorAmbient=Color3.fromRGB(110,92,104)
+  L.FogColor=Color3.fromRGB(255,192,158) L.FogEnd=20000 end)
+ pcall(function() T.WaterReflectance=1 T.WaterTransparency=.14 T.WaterColor=Color3.fromRGB(30,96,152) end)
 end
 
-local R=26
-local function hAt(d) local t=1-d/R if t<=0 then return nil end return 15*(t^.55) end
-local function land()
- fill(CFrame.new(V(0,-40,0)),Vector3.new(4000,40,4000),Enum.Material.Water)
- local c=0
- for x=-R-4,R+4,3 do for z=-R-4,R+4,3 do
-  if not run then return end
-  local d=math.sqrt(x*x+z*z) local y=hAt(d)
-  if y then local mt=Enum.Material.Grass
-   if d>R*.93 then mt=Enum.Material.Rock elseif d>R*.88 then mt=Enum.Material.Sand end
-   fill(CFrame.new(V(x,(y-24)/2,z)),Vector3.new(3,y+24,3),mt) end
- end c=c+1 if c%20==0 then task.wait() end end
- for i=1,52 do local a=i/52*6.283 local rr=R*(.95+math.random()*.16)
-  local x,z=math.cos(a)*rr,math.sin(a)*rr local y=hAt(rr) or 0
-  pr({Size=Vector3.new(2.6,math.random(2,5),2.6),CFrame=CFrame.new(V(x,y-math.random(0,2),z))*CFrame.Angles(math.random(),math.random(),math.random()),Material=Enum.Material.Rock,Color=Color3.fromRGB(92,88,86)}) end
- for i=1,9 do local a=math.random()*6.283 local rr=math.random(6,16)
-  local x,z=math.cos(a)*rr,math.sin(a)*rr local y=hAt(rr) or 8
-  pr({Size=Vector3.new(3,3.2,3),CFrame=CFrame.new(V(x,y+1.6,z)),Material=Enum.Material.LeafyGrass,Color=Color3.fromRGB(44,96,40)}) end
+-- locate island + deck from the real map
+local isl=nil
+local function findIsl()
+ local x,z,n=0,0,0
+ for _,v in ipairs(W:GetDescendants()) do
+  if v:IsA("BasePart") and (v.Material==Enum.Material.Grass or v.Material==Enum.Material.LeafyGrass) then
+   local d=Vector3.new(v.Position.X,0,v.Position.Z).Magnitude
+   if d>60 then x=x+v.Position.X z=z+v.Position.Z n=n+1 end end end
+ if n>3 then isl=Vector3.new(x/n,0,z/n) else isl=nil end
 end
 
-local function fan()
- local top=3.2 local n=60 local r1,r2=30,158
- for i=0,n-1 do
-  local am=((i+.5)/n)*6.283 local rm=(r1+r2)/2
-  local w=2*math.tan(3.14159/n)*rm*1.1
-  local white=(i%12)<4
-  pr({Size=Vector3.new(r2-r1,1.6,w),CFrame=CFrame.new(V(math.cos(am)*rm,top-.8,math.sin(am)*rm))*CFrame.Angles(0,-am-math.pi/2,0),
-   Material=Enum.Material.Concrete,Color=white and Color3.fromRGB(242,240,237) or Color3.fromRGB(178,176,178),
-   Reflectance=white and .78 or .55})
- end
- for i=0,23 do local a=(i/24)*6.283
-  pr({Size=Vector3.new(2,1.4,2),CFrame=CFrame.new(V(math.cos(a)*154,top+.4,math.sin(a)*154)),Material=Enum.Material.Concrete,Color=Color3.fromRGB(150,148,150)})
-  local g=pr({Size=Vector3.new(1.2,1.2,1.2),CFrame=CFrame.new(V(math.cos(a)*150,top+3.4,math.sin(a)*150)),Material=Enum.Material.Neon,Color=Color3.fromRGB(255,214,160),CanCollide=false})
-  lamp(g,Color3.fromRGB(255,198,136),7,40) end
-end
-
-local function house(cx,cy,cz)
- local b=CFrame.new(V(cx,cy,cz))
- local function w(s,o,p) local t={Size=s,CFrame=b*CFrame.new(o)} for k,v in pairs(p or {}) do t[k]=v end return pr(t) end
- local wh={Material=Enum.Material.SmoothPlastic,Color=Color3.fromRGB(236,232,226)}
- local rf={Material=Enum.Material.Slate,Color=Color3.fromRGB(38,44,62)}
- w(Vector3.new(24,1.2,18),Vector3.new(0,.6,0),{Material=Enum.Material.Concrete,Color=Color3.fromRGB(206,200,192)})
- for lv=0,1 do local yo=7.8*lv+1.2
-  w(Vector3.new(22,7.4,.6),Vector3.new(0,yo+3.7,-8.7),wh) w(Vector3.new(22,7.4,.6),Vector3.new(0,yo+3.7,8.7),wh)
-  w(Vector3.new(.6,7.4,18),Vector3.new(-10.7,yo+3.7,0),wh) w(Vector3.new(.6,7.4,18),Vector3.new(10.7,yo+3.7,0),wh)
-  for _,o in ipairs({Vector3.new(-6,yo+4,-9),Vector3.new(0,yo+4,-9),Vector3.new(6,yo+4,-9),Vector3.new(-6,yo+4,9),Vector3.new(0,yo+4,9),Vector3.new(6,yo+4,9)}) do
-   w(Vector3.new(3.6,3.8,.22),o,{Material=Enum.Material.Glass,Color=Color3.fromRGB(255,232,190),Transparency=.05,CanCollide=false})
-   local g=w(Vector3.new(.2,.2,.2),o+Vector3.new(0,0,-.3),{Transparency=1,Material=Enum.Material.Neon,Color=Color3.fromRGB(255,222,160),CanCollide=false})
-   lamp(g,Color3.fromRGB(255,202,138),5,24) end end
- w(Vector3.new(3.6,6.6,.35),Vector3.new(0,4.5,9.05),{Material=Enum.Material.WoodPlanks,Color=Color3.fromRGB(58,42,32)})
- w(Vector3.new(9,1,5),Vector3.new(0,1.6,12.6),{Material=Enum.Material.Concrete,Color=Color3.fromRGB(222,216,208)})
- for _,s in ipairs({1,-1}) do
-  w(Vector3.new(25,.8,10.5),Vector3.new(0,16.4,s*4.6),{Material=rf.Material,Color=rf.Color,CFrame=b*CFrame.new(0,16.4,s*4.6)*CFrame.Angles(s*.52,0,0)})
-  w(Vector3.new(8,6,7.4),Vector3.new(s*9,9.4,2),wh)
-  w(Vector3.new(9,.7,8.2),Vector3.new(s*9,12.6,2),{Material=rf.Material,Color=rf.Color,CFrame=b*CFrame.new(s*9,12.6,2)*CFrame.Angles(0,0,-s*.32)})
-  w(Vector3.new(4,4.6,.3),Vector3.new(s*5,11,6.2),{Material=Enum.Material.Glass,Color=Color3.fromRGB(255,230,186),Transparency=.08,CanCollide=false}) end
- w(Vector3.new(1.1,1.6,1.1),Vector3.new(4,17.4,-2),{Material=Enum.Material.Concrete,Color=Color3.fromRGB(188,184,178)})
- w(Vector3.new(7,1.2,5),Vector3.new(-14.5,1.4,4),{Material=Enum.Material.Concrete,Color=Color3.fromRGB(220,214,206)})
- w(Vector3.new(6,1.3,4),Vector3.new(-14.5,1.9,4),{Material=Enum.Material.Glass,Color=Color3.fromRGB(120,232,255),Transparency=.12,Reflectance=1,CanCollide=false})
- local pl=w(Vector3.new(.4,.4,.4),Vector3.new(-14.5,2.2,4),{Transparency=1,Material=Enum.Material.Neon,Color=Color3.fromRGB(126,240,255),CanCollide=false})
- lamp(pl,Color3.fromRGB(112,234,255),10,30)
- for i=-4,4 do w(Vector3.new(1.4,1.5,1.4),Vector3.new(i*2.4,1.4,9.6),{Material=Enum.Material.LeafyGrass,Color=Color3.fromRGB(40,90,36)}) end
- for _,o in ipairs({Vector3.new(-12,0,10),Vector3.new(12,0,10),Vector3.new(-12,0,-9),Vector3.new(12,0,-9)}) do
-  w(Vector3.new(.45,4.6,.45),o,{Material=Enum.Material.Metal,Color=Color3.fromRGB(38,38,42)})
-  local g=w(Vector3.new(1.1,1.1,1.1),o+Vector3.new(0,2.5,0),{Material=Enum.Material.Neon,Color=Color3.fromRGB(255,210,152),CanCollide=false})
-  lamp(g,Color3.fromRGB(255,192,128),7,28) end
- for i=1,10 do local s=(i%2==0) and 1 or -1
-  pr({Size=Vector3.new(4,3.4,4),CFrame=CFrame.new(V(cx+s*math.random(9,16),cy+1,cz+math.random(11,17))),Material=Enum.Material.LeafyGrass,Color=Color3.fromRGB(38,84,34)}) end
- for i=0,8 do pr({Size=Vector3.new(3.2,.2,2.4),CFrame=CFrame.new(V((i%2==0 and 1 or -1)*math.random(2,4),.35,15+i*1.6)),Material=Enum.Material.Concrete,Color=Color3.fromRGB(206,200,192)}) end
+local function dir() 
+ local c=P.Character local hr=c and c:FindFirstChild("HumanoidRootPart")
+ local base=hr and hr.Position or Vector3.new(0,0,0)
+ if isl then local d=isl-Vector3.new(base.X,0,base.Z) if d.Magnitude>1 then return d.Unit end end
+ local d=Vector3.new(-base.X,0,-base.Z) if d.Magnitude<1 then return Vector3.new(0,0,-1) end return d.Unit
 end
 
 local halo,core
 local function sunDisc()
  local ok,d=pcall(function() return L:GetSunDirection() end)
  if not ok or not d then return end
- local pos=V(0,16,0)+d*12000
+ local c=P.Character local hr=c and c:FindFirstChild("HumanoidRootPart")
+ local base=hr and hr.Position or Vector3.new(0,10,0)
+ local pos=base+d*15000
  if not halo then
-  halo=mk("Part",{Shape=Enum.PartType.Ball,Size=Vector3.new(760,760,760),Material=Enum.Material.Neon,
-   Color=Color3.fromRGB(255,178,124),Transparency=.9,Anchored=true,CanCollide=false,CastShadow=false},W)
-  core=mk("Part",{Shape=Enum.PartType.Ball,Size=Vector3.new(230,230,230),Material=Enum.Material.Neon,
-   Color=Color3.fromRGB(255,250,238),Transparency=.3,Anchored=true,CanCollide=false,CastShadow=false},W) end
+  halo=mk("Part",{Shape=Enum.PartType.Ball,Size=Vector3.new(430,430,430),Material=Enum.Material.Neon,
+   Color=Color3.fromRGB(255,182,132),Transparency=.93,Anchored=true,CanCollide=false,CastShadow=false},W)
+  core=mk("Part",{Shape=Enum.PartType.Ball,Size=Vector3.new(140,140,140),Material=Enum.Material.Neon,
+   Color=Color3.fromRGB(255,252,240),Transparency=.28,Anchored=true,CanCollide=false,CastShadow=false},W) end
  pcall(function() halo.CFrame=CFrame.new(pos) core.CFrame=CFrame.new(pos) end)
 end
 
 local THETA=0
+local function place()
+ local d=dir()
+ local base=isl or Vector3.new(0,0,0)
+ THETA=math.atan2(-d.X,-d.Z)
+ local c=P.Character local hr=c and c:FindFirstChild("HumanoidRootPart")
+ if not hr then return end
+ for _,dist in ipairs({70,60,50,40,30,22}) do
+  local t=base-d*dist
+  local r=ray(t+Vector3.new(0,80,0),Vector3.new(0,-200,0),P.Character)
+  if r and r.Instance then
+   pcall(function()
+    hr.CFrame=CFrame.lookAt(Vector3.new(t.X,r.Position.Y+3,t.Z),Vector3.new(base.X,r.Position.Y+3,base.Z)) end)
+   return end end
+end
+
 local function cam()
- local ok,d=pcall(function() return L:GetSunDirection() end)
- local h
- if ok and d and Vector3.new(d.X,0,d.Z).Magnitude>.02 then h=Vector3.new(d.X,0,d.Z).Unit
- else h=Vector3.new(-1,0,0) end
- THETA=math.atan2(-h.X,-h.Z)-math.rad(28)
- local f=Vector3.new(-math.sin(THETA),0,-math.cos(THETA))
- local pos=O+Vector3.new(math.sin(THETA),0,math.cos(THETA))*95+Vector3.new(0,13.5,0)
- local left=Vector3.new(f.Z,0,-f.X)
- if CFG.lockCam then CAM.CameraType=Enum.CameraType.Scriptable else CAM.CameraType=Enum.CameraType.Custom end
+ local d=dir() local c=P.Character local hr=c and c:FindFirstChild("HumanoidRootPart")
+ if not hr then return end
+ local left=Vector3.new(d.Z,0,-d.X)
+ CAM.CameraType=Enum.CameraType.Custom
+ CAM.CameraSubject=hr:FindFirstChildOfClass("Humanoid") or hr
  CAM.FieldOfView=CFG.fov
- CAM.CFrame=CFrame.lookAt(pos,O+Vector3.new(0,5.5,0)+left*6)
+ CAM.CFrame=CFrame.lookAt(hr.Position-d*13+Vector3.new(0,6,0),hr.Position+Vector3.new(0,2,0)+left*4)
+end
+
+local function wet()
+ local c=P.Character local hr=c and c:FindFirstChild("HumanoidRootPart")
+ local base=hr and hr.Position or Vector3.new(0,0,0)
+ for _,v in ipairs(W:GetDescendants()) do
+  if v:IsA("BasePart") and not (v.Parent and v.Parent:FindFirstChildOfClass("Humanoid")) then
+   local d=(Vector3.new(v.Position.X,0,v.Position.Z)-Vector3.new(base.X,0,base.Z)).Magnitude
+   local flat=v.Size.Y<6 and v.Size.Y<math.min(v.Size.X,v.Size.Z)*.45
+   if d<160 and flat and v.Material~=Enum.Material.Water and v.Material~=Enum.Material.Glass then
+    pcall(function()
+     v.Material=Enum.Material.Concrete
+     v.Reflectance=.62
+     if v.Color.R>.8 and v.Color.G>.8 and v.Color.B>.8 then v.Color=Color3.fromRGB(242,240,236)
+     elseif v.Color.R<.35 and v.Color.G<.35 and v.Color.B<.35 then v.Color=Color3.fromRGB(140,138,140) end end)
+   elseif d>=160 and d<420 then
+    pcall(function()
+     if v.Material==Enum.Material.Grass or v.Material==Enum.Material.LeafyGrass then
+      v.Material=Enum.Material.LeafyGrass v.Color=Color3.fromRGB(48,96,42)
+     elseif v.Color.B>.6 and v.Color.G>.7 and v.Color.R<.6 then
+      v.Material=Enum.Material.Glass v.Transparency=.12 v.Reflectance=1 v.Color=Color3.fromRGB(120,230,255)
+     elseif v.Color.R>.82 and v.Color.G>.82 and v.Color.B>.82 then
+      v.Material=Enum.Material.SmoothPlastic v.Color=Color3.fromRGB(238,234,228) v.Reflectance=.08
+     elseif (v.Material==Enum.Material.Plastic or v.Material==Enum.Material.SmoothPlastic) and v.Size.Y<3 then
+      v.Material=Enum.Material.Slate v.Color=Color3.fromRGB(40,46,64) end end) end
+  end end
 end
 
 lit() stash() dump()
 task.spawn(function()
- land() fan() house(0,15.5,-1) sunDisc() cam()
- task.wait(1) apply() cam()
- if P.Character and P.Character:FindFirstChild("HumanoidRootPart") then
-  pcall(function()
-   local pos=O+Vector3.new(math.sin(THETA),0,math.cos(THETA))*72+Vector3.new(0,4.4,0)
-   P.Character.HumanoidRootPart.CFrame=CFrame.lookAt(pos,O+Vector3.new(0,10,0)) end) end
+ task.wait(1) findIsl() apply() groq() wet() place() cam() sunDisc()
+ task.wait(1) apply() wet() cam()
 end)
 
 local acc=0
 local hb=RUN.RenderStepped:Connect(function(dt)
  if not run then return end
  lit() sunDisc()
- acc=acc+dt if acc>1.5 then acc=0 stash() end
+ acc=acc+dt if acc>2 then acc=0 stash() end
 end)
 
 getgenv().V={u=function()
